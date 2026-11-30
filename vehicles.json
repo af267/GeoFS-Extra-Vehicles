@@ -359,6 +359,15 @@
       "mpid": 26,
       "mp": "yellow",
       "ls": 0
+    },
+    {
+      "name": "Fokker 100",
+      "author": "Rick",
+      "url": "/backend/aircraft/repository/F-100_1388057_6346/",
+      "id": 2000,
+      "mpid": 6346,
+      "mp": "addon",
+      "ls": 1
     }
   ],
   "Ground Vehicles": [
