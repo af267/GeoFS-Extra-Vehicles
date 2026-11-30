@@ -361,13 +361,22 @@
       "ls": 0
     },
     {
-      "name": "Fokker F-100",
-      "author": "Erik Hofman & PH-HWR (Rick)",
+      "name": "Fokker 100",
+      "author": "Rick",
       "url": "/backend/aircraft/repository/F-100_1388057_6346/",
       "id": 2000,
       "mpid": 6346,
       "mp": "addon",
       "ls": 1
+    },
+    {
+      "name": "Boeing 767-200",
+      "author": "Luca B, SAMU12pp & GT",
+      "url": "/backend/aircraft/repository/767-200ER_1388057_6307/",
+      "id": 2000,
+      "mpid": 6307,
+      "mp": "addon",
+      "ls": 0
     }
   ],
   "Ground Vehicles": [
