@@ -1,10 +1,8 @@
 // ==UserScript==
 // @name         GeoFS Extra Vehicles
-// @version      1.6
+// @version      1.6.2-767-200-fix
 // @description  Adds extra vehicles to GeoFS
 // @author       AF267
-// @updateURL    https://raw.githubusercontent.com/af267/GeoFS-Extra-Vehicles/refs/heads/main/main.js
-// @downloadURL  https://raw.githubusercontent.com/af267/GeoFS-Extra-Vehicles/refs/heads/main/main.js
 // @match        https://geo-fs.com/geofs.php*
 // @match        https://*.geo-fs.com/geofs.php*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=geo-fs.com
@@ -86,6 +84,7 @@
             const li = document.createElement("li");
             li.setAttribute("data-url", item.url);
             li.setAttribute("data-mpid", item.id);
+            li.setAttribute("data-aircraft-name", item.name || "Extra aircraft");
             if (item.mp === "addon" && item.mpid) { li.setAttribute("data-broadcast-id", item.mpid); }
 
             const itemContent = document.createElement("span");
@@ -222,38 +221,58 @@
     }, 500);
 
     function loadAircraftFromUrl(baseUrl, mpID, name, broadcastId) {
-        $.ajax(baseUrl + "aircraft.json", {
+        // GeoFS expects aircraft.json and both multiplayer GLBs in the same repository folder.
+        const normalizedBaseUrl = new URL(String(baseUrl).replace(/\/+$/, ""), window.location.origin).href.replace(/\/+$/, "") + "/";
+        const aircraftJsonUrl = normalizedBaseUrl + "aircraft.json";
+        console.info("[GeoFS Extra Vehicles] Loading aircraft definition:", aircraftJsonUrl);
+
+        $.ajax(aircraftJsonUrl, {
             dataType: "text",
+            cache: false,
             success: function (jsonText) {
-                var customRecord = {
-                    id: mpID,
-                    name: name,
-                    fullPath: baseUrl,
-                    isPremium: false,
-                    isCommunity: false,
-                    definition: btoa(jsonText),
-                    multiplayerFiles: [
-                        baseUrl + "multiplayer.glb",
-                        baseUrl + "multiplayer-low.glb"
-                    ]
-                };
+                try {
+                    // Validate JSON before passing it to GeoFS.
+                    JSON.parse(jsonText);
 
-                var parsedDefinition = geofs.aircraft.instance.parseRecord(JSON.stringify(customRecord));
+                    // Use a temporary ID while parsing, matching the upstream EVA loader.
+                    const customRecord = {
+                        id: "custom_" + Date.now(),
+                        name: name,
+                        fullPath: normalizedBaseUrl,
+                        isPremium: false,
+                        isCommunity: false,
+                        definition: btoa(unescape(encodeURIComponent(jsonText))),
+                        multiplayerFiles: [
+                            normalizedBaseUrl + "multiplayer.glb",
+                            normalizedBaseUrl + "multiplayer-low.glb"
+                        ]
+                    };
 
-                if (parsedDefinition) {
+                    const parsedDefinition = geofs.aircraft.instance.parseRecord(JSON.stringify(customRecord));
+                    if (!parsedDefinition) {
+                        console.error("[GeoFS Extra Vehicles] GeoFS rejected aircraft.json");
+                        ui.notification.show("GeoFS no pudo interpretar aircraft.json del Boeing 767-200");
+                        return;
+                    }
+
                     geofs.aircraft.instance.unloadAircraft();
-                    geofs.aircraft.instance.fullPath = customRecord.fullPath;
+                    customRecord.id = Number(mpID) || mpID;
+                    geofs.aircraft.instance.id = customRecord.id;
+                    geofs.aircraft.instance.fullPath = normalizedBaseUrl;
                     geofs.aircraft.instance.aircraftRecord = customRecord;
                     geofs.aircraft.instance.init(parsedDefinition, geofs.aircraft.instance.getCurrentCoordinates());
 
                     geofs.aircraft.instance.geofsExtrasBroadcastId = broadcastId || null;
-                    geofs.aircraft.instance.geofsExtrasBroadcastOwnerId = broadcastId ? mpID : null;
-                } else {
-                    ui.notification.show("Failed to parse aircraft.json");
+                    geofs.aircraft.instance.geofsExtrasBroadcastOwnerId = broadcastId ? customRecord.id : null;
+                    console.info("[GeoFS Extra Vehicles] Boeing 767-200 definition accepted by GeoFS");
+                } catch (error) {
+                    console.error("[GeoFS Extra Vehicles] Error parsing/loading aircraft.json:", error);
+                    ui.notification.show("Error al preparar el Boeing 767-200. Revisa la consola (F12)");
                 }
             },
-            error: function () {
-                ui.notification.show("Could not load aircraft.json");
+            error: function (xhr, status, error) {
+                console.error("[GeoFS Extra Vehicles] Could not download aircraft.json:", aircraftJsonUrl, status, error, xhr && xhr.status);
+                ui.notification.show("No se pudo descargar aircraft.json del Boeing 767-200 (HTTP " + ((xhr && xhr.status) || "?") + ")");
             }
         });
     }
@@ -265,7 +284,7 @@
             const url = li.getAttribute("data-url");
             const mpID = li.getAttribute("data-mpid");
             const broadcastId = li.getAttribute("data-broadcast-id");
-            const name = li.textContent || li.innerText;
+            const name = li.getAttribute("data-aircraft-name") || li.querySelector("span")?.childNodes?.[0]?.textContent?.trim() || "Extra aircraft";
             localStorage.setItem("json_url", url);
             loadAircraftFromUrl(url, mpID, name, broadcastId);
         }
@@ -298,6 +317,19 @@
     fetch(DATA_URL)
         .then(response => response.json())
         .then(data => {
+            // SAMU12pp: ensure the correct Boeing 767-200 entry is present.
+            if (!Array.isArray(data.Aircraft)) data.Aircraft = [];
+            const boeing767Url = "/backend/aircraft/repository/767-200ER_1388057_6307/";
+            data.Aircraft = data.Aircraft.filter(item => item.url !== boeing767Url && !String(item.name || "").includes("767-200"));
+            data.Aircraft.push({
+                name: "Boeing 767-200",
+                author: "Luca B, SAMU12pp & GT",
+                url: boeing767Url,
+                id: 2000,
+                mpid: 6307,
+                mp: "addon",
+                ls: 0
+            });
             for (const [category, items] of Object.entries(data)) {
                 const section = createCategorySection(category, items);
                 extrasPanel.appendChild(section);
@@ -317,6 +349,7 @@
                 <li class="geofs-list-collapsible-item">
                     Aircraft
                     <ul class="geofs-collapsible">
+                        <li data-url="/backend/aircraft/repository/767-200ER_1388057_6307/" data-mpid="2000" data-broadcast-id="6307">Boeing 767-200 (Luca B, SAMU12pp &amp; GT)</li>
                         <li data-url="https://www.geo-fs.com/backend/aircraft/repository/md11_380019_5369/" data-mpid="1023">McDonnell Douglas MD-11 (ADSB)</li>
                         <li data-url="https://www.geo-fs.com/backend/aircraft/repository/c25a_380019_5367/" data-mpid="1021">Cessna Citation CJ2 (ADSB)</li>
                         <li data-url="https://www.geo-fs.com/backend/aircraft/repository/heli_380019_5371/" data-mpid="1025">Eurocopter AS365 Dauphin (ADSB)</li>
