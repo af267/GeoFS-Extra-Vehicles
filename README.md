@@ -12,9 +12,9 @@ Developer: AF267 (Discord: af267)
 
 ## Version 1.6
 * New reworked multiplayer engine
-### 1.6.1
-* Experimental FlightGear Fokker F27 added
-* Ashok Leyland bus from Jetbridge Addon added
+### 1.6.3
+* FlightGear Fokker F100 added
+* Boeing 767-200 added
   
 ## More Credits
 * MD-11 cockpit by FlightGear and SeaBus
