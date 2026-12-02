@@ -251,7 +251,7 @@
                     const parsedDefinition = geofs.aircraft.instance.parseRecord(JSON.stringify(customRecord));
                     if (!parsedDefinition) {
                         console.error("[GeoFS Extra Vehicles] GeoFS rejected aircraft.json");
-                        ui.notification.show("GeoFS no pudo interpretar aircraft.json del Boeing 767-200");
+                        ui.notification.show("GeoFS could not parse the aircraft.json for " + name);
                         return;
                     }
 
@@ -267,12 +267,12 @@
                     console.info("[GeoFS Extra Vehicles] Boeing 767-200 definition accepted by GeoFS");
                 } catch (error) {
                     console.error("[GeoFS Extra Vehicles] Error parsing/loading aircraft.json:", error);
-                    ui.notification.show("Error al preparar el Boeing 767-200. Revisa la consola (F12)");
+                    ui.notification.show("Error preparing " + name + ". Check the console (F12)");
                 }
             },
             error: function (xhr, status, error) {
                 console.error("[GeoFS Extra Vehicles] Could not download aircraft.json:", aircraftJsonUrl, status, error, xhr && xhr.status);
-                ui.notification.show("No se pudo descargar aircraft.json del Boeing 767-200 (HTTP " + ((xhr && xhr.status) || "?") + ")");
+                ui.notification.show("Could not download the aircraft.json for " + name + " (HTTP " + ((xhr && xhr.status) || "?") + ")");
             }
         });
     }
