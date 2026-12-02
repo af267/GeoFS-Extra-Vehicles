@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         GeoFS Extra Vehicles
-// @version      1.6.2-767-200-fix
+// @version      1.6.3-767-200-fix
 // @description  Adds extra vehicles to GeoFS
 // @author       AF267
 // @match        https://geo-fs.com/geofs.php*
