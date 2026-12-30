@@ -10,6 +10,15 @@
       "ls": 0
     },
     {
+      "name": "Lockheed C-5M Super Galaxy",
+      "author": "piggyrockstarYT",
+      "url": "https://raw.githubusercontent.com/piggyrockstarYT/GeoFS-c-5M-galaxy/main/aircraft.json",
+      "id": 10,
+      "mpid": 6349,
+      "mp": "addon",
+      "ls": 0
+    },
+    {
       "name": "McDonnell Douglas MD-11",
       "author": "ADSB",
       "url": "/backend/aircraft/repository/md11_267286_5387/",
